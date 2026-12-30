@@ -1,0 +1,10 @@
+build/
+.TrailWatch.apk
+TrailWatch.apk
+TrailWatch.apk.idsig
+*.apk
+*.idsig
+.tools/
+*.iml
+.idea/
+.DS_Store

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Dark green rounded square -->
+    <path
+        android:fillColor="#1E5B2A"
+        android:pathData="M22,0 H86 A22,22 0 0 1 108,22 V86 A22,22 0 0 1 86,108 H22 A22,22 0 0 1 0,86 V22 A22,22 0 0 1 22,0 Z" />
+    <!-- Light green disc -->
+    <path
+        android:fillColor="#2E7D3C"
+        android:pathData="M14,54 a40,40 0 1,0 80,0 a40,40 0 1,0 -80,0 Z" />
+    <!-- Mountain silhouette -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,78 L48,36 L61,56 L73,42 L94,78 Z" />
+    <!-- Subtle mountain shading -->
+    <path
+        android:fillColor="#CFE6CF"
+        android:pathData="M48,36 L61,56 L48,56 Z M73,42 L84,59 L73,59 Z" />
+    <!-- Orange track line -->
+    <path
+        android:strokeColor="#FF7A3D"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M26,82 L44,72 L65,79 L88,69" />
+    <!-- Track waypoints -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#FF7A3D"
+        android:strokeWidth="2.5"
+        android:pathData="M26,82 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 Z
+                         M44,72 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 Z
+                         M65,79 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 Z
+                         M88,69 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 Z" />
+</vector>
