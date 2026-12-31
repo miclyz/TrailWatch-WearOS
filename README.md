@@ -2,17 +2,19 @@
 
 > 为圆形智能手表重写的户外轨迹与等高线地图 App —— 等高线可用、定位不断、按钮不挡图、滑动不误退出。
 
-[![Version](https://img.shields.io/badge/version-2.0.0-blue)](#下载安装)
-[![Platform](https://img.shields.io/badge/platform-Wear%20OS%20%7C%20Android%208.0%2B-teal)](#下载安装)
+[![Version](https://img.shields.io/badge/version-2.0.0-blue)](https://github.com/miclyz/TrailWatch-WearOS/releases/latest)
+[![Platform](https://img.shields.io/badge/platform-Wear%20OS%20%7C%20Android%208.0%2B-teal)](https://github.com/miclyz/TrailWatch-WearOS/releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 ---
 
 ## 下载安装
 
-**成品 APK 已随仓库提供，可直接下载安装：**
+**推荐从 Releases 下载最新版（带 Latest 标记与更新说明）：**
 
-### [⬇ 下载 TrailWatch-2.0.0.apk（54 KB）](releases/TrailWatch-2.0.0.apk)
+### [⬇ 下载 TrailWatch-2.0.0.apk（54 KB）· GitHub Releases](https://github.com/miclyz/TrailWatch-WearOS/releases/download/v2.0.0/TrailWatch-2.0.0.apk)
+
+> 仓库内镜像：[releases/TrailWatch-2.0.0.apk](releases/TrailWatch-2.0.0.apk) ｜ 发行页：[Releases / v2.0.0](https://github.com/miclyz/TrailWatch-WearOS/releases/tag/v2.0.0)
 
 | 项目 | 内容 |
 | --- | --- |
