@@ -233,9 +233,9 @@ public class TrackService extends Service implements LocationListener {
         }
         final String name = "TrailWatch " + new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(new Date());
         try {
-            File f = Repo.save(this, pts, name);
-            AppState.postMessage("已保存 " + GpxUtils.formatDistance(t.distanceM) + " · "
-                    + GpxUtils.formatDuration(t.durationMs) + "\n" + f.getName());
+            Repo.save(this, pts, name);
+            // The summary overlay presented by MainActivity is the save confirmation;
+            // a toast here would cover its numbers on the small round display.
         } catch (Exception e) {
             AppState.postMessage("保存轨迹失败: " + e.getMessage());
         }

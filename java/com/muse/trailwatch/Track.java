@@ -35,18 +35,35 @@ public class Track {
         }
     }
 
-    /** Computes distance, ascent and duration from the point list. */
+    /** Computes distance, denoised ascent and duration from the point list. */
     public void computeStats() {
         distanceM = 0;
         ascentM = 0;
         durationMs = 0;
         if (points.isEmpty()) return;
+        TrackPoint first = points.get(0);
+        double baseEle = first.hasEle ? first.ele : Double.NaN;
+        boolean hasEle = first.hasEle;
         for (int i = 1; i < points.size(); i++) {
             TrackPoint a = points.get(i - 1), b = points.get(i);
             distanceM += Geo.distanceM(a.lat, a.lon, b.lat, b.lon);
-            if (a.hasEle && b.hasEle && b.ele > a.ele) ascentM += (b.ele - a.ele);
+            if (a.hasEle && b.hasEle) {
+                hasEle = true;
+                if (Double.isNaN(baseEle)) baseEle = a.ele;
+                double delta = b.ele - baseEle;
+                // GPS altitude jitters by several metres; only count sustained climbs.
+                if (delta >= 2.0) {
+                    ascentM += delta;
+                    baseEle = b.ele;
+                } else if (delta <= -2.0) {
+                    baseEle = b.ele;
+                } else {
+                    baseEle += 0.15 * (b.ele - baseEle);
+                }
+            }
         }
-        long t0 = points.get(0).timeMs, t1 = points.get(points.size() - 1).timeMs;
+        if (!hasEle) ascentM = Double.NaN;
+        long t0 = first.timeMs, t1 = points.get(points.size() - 1).timeMs;
         if (t0 > 0 && t1 > t0) durationMs = t1 - t0;
     }
 }

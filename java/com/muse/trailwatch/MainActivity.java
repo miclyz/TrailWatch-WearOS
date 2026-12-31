@@ -34,6 +34,7 @@ public class MainActivity extends Activity implements AppState.Listener, MapView
     private MapView map;
     private MenuOverlay menu;
     private HelpOverlay help;
+    private SummaryOverlay summary;
     private TextView stats;
     private CircleButton btnLocate, btnRecord, btnMenu;
     private TileCache tiles;
@@ -128,6 +129,10 @@ public class MainActivity extends Activity implements AppState.Listener, MapView
         root.addView(help, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
+        summary = new SummaryOverlay(this);
+        root.addView(summary, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
         setContentView(root);
 
         // restore map state
@@ -185,6 +190,10 @@ public class MainActivity extends Activity implements AppState.Listener, MapView
 
     @Override
     public void onBackPressed() {
+        if (summary != null && summary.isOpen()) {
+            summary.hide();
+            return;
+        }
         if (help != null && help.isOpen()) {
             help.hide();
             return;
@@ -336,7 +345,19 @@ public class MainActivity extends Activity implements AppState.Listener, MapView
             updateButtons();
             updateStats();
             updateMapFromState();
+            showSummary();
         }
+    }
+
+    /** Show the Garmin-style workout summary after stopping a recording. */
+    private void showSummary() {
+        Track t = AppState.shownTrack;
+        if (t == null || t.points.size() < 2 || summary == null) return;
+        menu.hide();
+        follow = false;
+        map.fitTrack(t, dp(34), dp(58), dp(12));
+        updateButtons();
+        summary.show(t, null);
     }
 
     // ------------------------------------------------------------------ menu
