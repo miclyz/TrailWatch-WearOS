@@ -284,7 +284,8 @@ public class MapView extends View {
         final double halfH = h / 2.0 / scale;
 
         // ---------- base tiles
-        int tileZ = (int) Math.round(zoom);
+        int tileZ = (src.kind == TileSource.KIND_OFFLINE)
+                ? tiles.offlineZoom(zoom) : (int) Math.round(zoom);
         if (tileZ < src.minZ) tileZ = src.minZ;
         if (tileZ > src.maxZ) tileZ = src.maxZ;
         final double tw = 256.0 * Math.pow(2.0, 15 - tileZ);
@@ -298,7 +299,8 @@ public class MapView extends View {
         if (x1 > maxIdx) x1 = maxIdx;
         if (y1 > maxIdx) y1 = maxIdx;
         float tileScreen = (float) (tw * scale);
-        TileSource base = (src.kind == TileSource.KIND_SAT) ? TileSource.SAT : TileSource.GAODE;
+        TileSource base = (src.kind == TileSource.KIND_OFFLINE) ? TileSource.OFFLINE
+                : ((src.kind == TileSource.KIND_SAT) ? TileSource.SAT : TileSource.GAODE);
         RectF rect = new RectF();
         for (int ty = y0; ty <= y1; ty++) {
             for (int tx = x0; tx <= x1; tx++) {
@@ -330,14 +332,16 @@ public class MapView extends View {
         // ---------- loading / failure hint
         long dt = System.currentTimeMillis() - sourceChangedAt;
         if (!sawTile && dt > 1200) {
-            String msg = dt > 9000 ? "地图加载失败，请检查网络" : "地图加载中…";
+            String msg = src.kind == TileSource.KIND_OFFLINE
+                    ? "无离线瓦片，请切换图层"
+                    : (dt > 9000 ? "地图加载失败，请检查网络" : "地图加载中…");
             hintPaint.setTextSize(12f * density);
             float tw2 = hintPaint.measureText(msg);
             float cx = w / 2f, cy = h * 0.46f;
             rect.set(cx - tw2 / 2 - 10 * density, cy - 11 * density, cx + tw2 / 2 + 10 * density, cy + 9 * density);
             canvas.drawRoundRect(rect, 12 * density, 12 * density, hintBg);
             canvas.drawText(msg, cx, cy + 4.5f * density, hintPaint);
-            postInvalidateDelayed(400);
+            postInvalidateDelayed(src.kind == TileSource.KIND_OFFLINE ? 1500 : 400);
         }
     }
 

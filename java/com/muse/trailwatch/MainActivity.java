@@ -39,6 +39,7 @@ public class MainActivity extends Activity implements AppState.Listener, MapView
     private CircleButton btnLocate, btnRecord, btnMenu;
     private TileCache tiles;
     private ContourEngine contours;
+    private OfflineMap offline;
     private SharedPreferences prefs;
 
     private boolean follow = true;
@@ -63,6 +64,8 @@ public class MainActivity extends Activity implements AppState.Listener, MapView
 
         tiles = new TileCache(getFilesDir());
         contours = new ContourEngine(getFilesDir());
+        offline = OfflineMap.get();
+        tiles.setOffline(offline);
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
@@ -363,7 +366,7 @@ public class MainActivity extends Activity implements AppState.Listener, MapView
     // ------------------------------------------------------------------ menu
 
     private void showMenu() {
-        final String[] items = {"切换地图", "轨迹全貌", "轨迹列表", "导出轨迹", "清除轨迹", "操作说明", "退出"};
+        final String[] items = {"切换地图", "轨迹全貌", "轨迹列表", "导出轨迹", "清除轨迹", "操作说明", "手机管理", "退出"};
         menu.show(items, -1, new MenuOverlay.OnPick() {
             @Override public void onPick(int index) {
                 switch (index) {
@@ -373,7 +376,8 @@ public class MainActivity extends Activity implements AppState.Listener, MapView
                     case 3: menu.hide(); exportTrack(); break;
                     case 4: menu.hide(); clearTrack(); break;
                     case 5: menu.hide(); showHelp(); break;
-                    case 6: menu.hide(); exitApp(); break;
+                    case 6: menu.hide(); showPhoneLink(); break;
+                    case 7: menu.hide(); exitApp(); break;
                     default: menu.hide(); break;
                 }
             }
@@ -393,8 +397,20 @@ public class MainActivity extends Activity implements AppState.Listener, MapView
     }
 
     private void showMapChooser() {
-        final TileSource[] srcs = {TileSource.GAODE, TileSource.CONTOUR, TileSource.SAT};
-        final String[] labels = {"标准地图（高德）", "等高线地图", "卫星影像"};
+        offline.reload();
+        tiles.setOffline(offline);
+        boolean hasOffline = offline.hasPackages();
+        final TileSource[] srcs = hasOffline
+                ? new TileSource[]{TileSource.GAODE, TileSource.CONTOUR, TileSource.SAT, TileSource.OFFLINE}
+                : new TileSource[]{TileSource.GAODE, TileSource.CONTOUR, TileSource.SAT};
+        String offLabel = "离线地图";
+        if (hasOffline) {
+            List<OfflineMap.Info> infs = offline.list();
+            if (!infs.isEmpty()) offLabel = "离线 · " + infs.get(0).title;
+        }
+        final String[] labels = hasOffline
+                ? new String[]{"标准地图（高德）", "等高线地图", "卫星影像", offLabel}
+                : new String[]{"标准地图（高德）", "等高线地图", "卫星影像"};
         int checked = 0;
         for (int i = 0; i < srcs.length; i++) if (srcs[i] == map.getSource()) checked = i;
         menu.show(labels, checked, new MenuOverlay.OnPick() {
@@ -402,6 +418,13 @@ public class MainActivity extends Activity implements AppState.Listener, MapView
                 menu.hide();
                 TileSource s = srcs[index];
                 map.setSource(s);
+                if (s == TileSource.OFFLINE) {
+                    map.setZoom(offline.bestZoom(map.getZoom()));
+                    double[] c = offline.centerWorld();
+                    if (c != null) map.setCenterWorld(c[0], c[1]);
+                    follow = false;
+                    updateButtons();
+                }
                 prefs.edit().putString("map_src", s.key).apply();
                 toast("已切换到" + s.name);
             }
@@ -507,6 +530,23 @@ public class MainActivity extends Activity implements AppState.Listener, MapView
     }
 
     private void showHelp() {
+        help.resetContent();
+        help.show();
+    }
+
+    /** Shows the Wi-Fi address for the phone companion app. */
+    private void showPhoneLink() {
+        offline.reload();
+        int n = offline.list().size();
+        String[] lines = {
+                "手机伴侣连接地址：",
+                WatchHttpServer.localIp() + ":" + WatchHttpServer.PORT,
+                "同 Wi-Fi 下打开手机端",
+                "输入上方地址即可连接",
+                "可上传 GPX 与裁剪地图",
+                "已导入离线地图 " + n + " 个"
+        };
+        help.setContent("手机管理", lines, "点按任意处关闭");
         help.show();
     }
 

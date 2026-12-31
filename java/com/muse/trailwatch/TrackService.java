@@ -37,6 +37,7 @@ public class TrackService extends Service implements LocationListener {
 
     private LocationManager lm;
     private PowerManager.WakeLock wakeLock;
+    private WatchHttpServer httpServer;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean uiVisible = true;
     private boolean listening = false;
@@ -57,6 +58,13 @@ public class TrackService extends Service implements LocationListener {
         wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "TrailWatch:gps");
         wakeLock.setReferenceCounted(false);
         createChannel();
+        httpServer = new WatchHttpServer(OfflineMap.get());
+        httpServer.setListener(new WatchHttpServer.OnChangeListener() {
+            @Override public void onMapChanged() {
+                AppState.postMessage("离线地图已更新");
+            }
+        });
+        httpServer.start();
     }
 
     @Override
@@ -72,6 +80,7 @@ public class TrackService extends Service implements LocationListener {
     public void onDestroy() {
         handler.removeCallbacksAndMessages(null);
         stopListening();
+        if (httpServer != null) httpServer.stop();
         releaseWake();
         if (instance == this) instance = null;
         super.onDestroy();

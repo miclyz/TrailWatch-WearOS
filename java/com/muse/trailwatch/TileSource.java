@@ -5,6 +5,7 @@ public final class TileSource {
     public static final int KIND_GAODE = 0;
     public static final int KIND_CONTOUR = 1;
     public static final int KIND_SAT = 2;
+    public static final int KIND_OFFLINE = 3;
 
     public final String key;
     public final String name;
@@ -25,15 +26,18 @@ public final class TileSource {
     public static final TileSource GAODE = new TileSource("gaode", "标准地图", "标准", KIND_GAODE, 3, 18);
     public static final TileSource CONTOUR = new TileSource("contour", "等高线地图", "等高线", KIND_CONTOUR, 3, 18);
     public static final TileSource SAT = new TileSource("sat", "卫星影像", "卫星", KIND_SAT, 3, 18);
+    public static final TileSource OFFLINE = new TileSource("offline", "离线地图", "离线", KIND_OFFLINE, 3, 18);
 
     public static TileSource byKey(String k) {
         if ("contour".equals(k)) return CONTOUR;
         if ("sat".equals(k)) return SAT;
+        if ("offline".equals(k)) return OFFLINE;
         return GAODE;
     }
 
     /** Tile URL for the given attempt (subdomain rotation + fallback style). */
     public String url(int x, int y, int z, int attempt) {
+        if (kind == KIND_OFFLINE) return null;
         int s = ((x + y + attempt) & 3) + 1;
         if (kind == KIND_SAT) {
             return "https://webst0" + s + ".is.autonavi.com/appmaptile?style=6&x=" + x + "&y=" + y + "&z=" + z;

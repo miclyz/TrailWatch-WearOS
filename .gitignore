@@ -1,6 +1,8 @@
 build/
+companion/build/
 /TrailWatch.apk
 /TrailWatch.apk.idsig
+/companion/TrailWatchCompanion.apk
 *.idsig
 .tools/
 *.iml

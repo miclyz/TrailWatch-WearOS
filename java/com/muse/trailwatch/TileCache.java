@@ -34,6 +34,7 @@ public class TileCache {
     private final File dir;
     private final Handler main = new Handler(Looper.getMainLooper());
     private volatile Callback cb;
+    private volatile OfflineMap offline;
 
     public TileCache(File filesDir) {
         dir = new File(filesDir, "tiles");
@@ -42,6 +43,16 @@ public class TileCache {
 
     public void setCallback(Callback cb) {
         this.cb = cb;
+    }
+
+    public void setOffline(OfflineMap offline) {
+        this.offline = offline;
+        mem.evictAll();
+    }
+
+    public int offlineZoom(double displayZoom) {
+        OfflineMap om = offline;
+        return om != null ? om.bestZoom(displayZoom) : (int) Math.round(displayZoom);
     }
 
     /** Returns a cached bitmap, or null and schedules a background load. Never blocks. */
@@ -74,16 +85,21 @@ public class TileCache {
         public void run() {
             try {
                 Bitmap b = null;
-                File f = new File(dir, src.key + "/" + z + "/" + x + "/" + y + ".img");
-                if (f.exists() && f.length() > 0) {
-                    b = decode(readAll(new FileInputStream(f)));
-                    if (b == null) f.delete();
-                }
-                if (b == null) {
-                    byte[] data = download(src, z, x, y);
-                    if (data != null) {
-                        b = decode(data);
-                        if (b != null) writeAll(f, data);
+                OfflineMap om = offline;
+                if (src.kind == TileSource.KIND_OFFLINE) {
+                    if (om != null) b = om.get(z, x, y);
+                } else {
+                    File f = new File(dir, src.key + "/" + z + "/" + x + "/" + y + ".img");
+                    if (f.exists() && f.length() > 0) {
+                        b = decode(readAll(new FileInputStream(f)));
+                        if (b == null) f.delete();
+                    }
+                    if (b == null) {
+                        byte[] data = download(src, z, x, y);
+                        if (data != null) {
+                            b = decode(data);
+                            if (b != null) writeAll(f, data);
+                        }
                     }
                 }
                 if (b != null) {
@@ -96,7 +112,7 @@ public class TileCache {
                             if (c2 != null) c2.onTileReady();
                         }
                     });
-                } else {
+                } else if (src.kind != TileSource.KIND_OFFLINE) {
                     failedAt.put(key, System.currentTimeMillis());
                 }
             } catch (Throwable t) {

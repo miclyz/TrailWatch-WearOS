@@ -22,6 +22,10 @@ public class HelpOverlay extends View {
             "滑动不退出，停止自动存GPX"
     };
 
+    private String titleText = "操作说明";
+    private String[] lines = LINES;
+    private String footText = "点按任意处关闭";
+
     private final Paint scrim = new Paint();
     private final Paint panel = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint titlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -52,6 +56,18 @@ public class HelpOverlay extends View {
         return getVisibility() == VISIBLE;
     }
 
+    public void setContent(String title, String[] content, String foot) {
+        titleText = title;
+        lines = content != null && content.length > 0 ? content : LINES;
+        footText = foot != null ? foot : "点按任意处关闭";
+    }
+
+    public void resetContent() {
+        titleText = "操作说明";
+        lines = LINES;
+        footText = "点按任意处关闭";
+    }
+
     public void show() {
         setVisibility(VISIBLE);
         bringToFront();
@@ -74,14 +90,14 @@ public class HelpOverlay extends View {
         float titleH = 13f * d;
         float gap = 4f * d;
         float footH = 11f * d;
-        float ph = topPad + titleH + gap + LINES.length * lineH + footH;
+        float ph = topPad + titleH + gap + lines.length * lineH + footH;
 
         // Fit the panel strictly inside the round watch display.
         float radius = Math.min(w, h) / 2f;
         float maxH = (float) (2.0 * Math.sqrt(Math.max(1.0, radius * radius - (pw / 2f) * (pw / 2f)))) - 14f * d;
         if (ph > maxH) {
-            lineH = Math.max(8.5f * d, (maxH - topPad - titleH - gap - footH) / LINES.length);
-            ph = topPad + titleH + gap + LINES.length * lineH + footH;
+            lineH = Math.max(8.0f * d, (maxH - topPad - titleH - gap - footH) / lines.length);
+            ph = topPad + titleH + gap + lines.length * lineH + footH;
         }
 
         float left = (w - pw) / 2f;
@@ -91,14 +107,14 @@ public class HelpOverlay extends View {
 
         float cx = w / 2f;
         float titleBase = top + topPad + titleH / 2f - (titlePaint.descent() + titlePaint.ascent()) / 2f;
-        canvas.drawText("操作说明", cx, titleBase, titlePaint);
+        canvas.drawText(titleText, cx, titleBase, titlePaint);
 
         float y = top + topPad + titleH + gap;
-        for (int i = 0; i < LINES.length; i++) {
+        for (int i = 0; i < lines.length; i++) {
             float base = y + i * lineH + lineH / 2f - (bodyPaint.descent() + bodyPaint.ascent()) / 2f;
-            canvas.drawText(LINES[i], left + padX, base, bodyPaint);
+            canvas.drawText(lines[i], left + padX, base, bodyPaint);
         }
-        canvas.drawText("点按任意处关闭", cx,
+        canvas.drawText(footText, cx,
                 top + ph - footH / 2f - (footPaint.descent() + footPaint.ascent()) / 2f, footPaint);
     }
 
