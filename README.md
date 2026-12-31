@@ -2,8 +2,8 @@
 
 > 为圆形智能手表重写的户外轨迹与等高线地图 App —— 等高线可用、定位不断、按钮不挡图、滑动不误退出；配 Android 手机伴侣，可裁剪地图、导入 GPX、同 Wi-Fi 一键推送到手表。
 
-[![Version](https://img.shields.io/badge/version-2.1.0-blue)](https://github.com/miclyz/TrailWatch-WearOS/releases/latest)
-[![Companion](https://img.shields.io/badge/companion-1.0.0-orange)](https://github.com/miclyz/TrailWatch-WearOS/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.1.1-blue)](https://github.com/miclyz/TrailWatch-WearOS/releases/latest)
+[![Companion](https://img.shields.io/badge/companion-1.0.1-orange)](https://github.com/miclyz/TrailWatch-WearOS/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Wear%20OS%20%7C%20Android%208.0%2B-teal)](https://github.com/miclyz/TrailWatch-WearOS/releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -15,10 +15,10 @@
 
 | 成品 | 下载 |
 | --- | --- |
-| 手表端 TrailWatch 2.1.0 | [⬇ TrailWatch-2.1.0.apk（61 KB）](https://github.com/miclyz/TrailWatch-WearOS/releases/download/v2.1.0/TrailWatch-2.1.0.apk) ｜ [仓库镜像](releases/TrailWatch-2.1.0.apk) |
-| 手机伴侣 1.0.0 | [⬇ TrailWatchCompanion-1.0.0.apk（49 KB）](https://github.com/miclyz/TrailWatch-WearOS/releases/download/v2.1.0/TrailWatchCompanion-1.0.0.apk) ｜ [仓库镜像](releases/TrailWatchCompanion-1.0.0.apk) |
+| 手表端 TrailWatch 2.1.1 | [⬇ TrailWatch-2.1.1.apk（61 KB）](https://github.com/miclyz/TrailWatch-WearOS/releases/download/v2.1.1/TrailWatch-2.1.1.apk) ｜ [仓库镜像](releases/TrailWatch-2.1.1.apk) |
+| 手机伴侣 1.0.1 | [⬇ TrailWatchCompanion-1.0.1.apk（49 KB）](https://github.com/miclyz/TrailWatch-WearOS/releases/download/v2.1.1/TrailWatchCompanion-1.0.1.apk) ｜ [仓库镜像](releases/TrailWatchCompanion-1.0.1.apk) |
 
-发行页：[Releases / v2.1.0](https://github.com/miclyz/TrailWatch-WearOS/releases/tag/v2.1.0)
+发行页：[Releases / v2.1.1](https://github.com/miclyz/TrailWatch-WearOS/releases/tag/v2.1.1)
 
 | 项目 | 手表端 | 手机伴侣 |
 | --- | --- | --- |
@@ -31,8 +31,8 @@
 **安装方式：**
 
 ```bash
-adb install -r TrailWatch-2.1.0.apk                 # 手表
-adb install -r TrailWatchCompanion-1.0.0.apk        # 手机
+adb install -r TrailWatch-2.1.1.apk                 # 手表
+adb install -r TrailWatchCompanion-1.0.1.apk        # 手机
 ```
 
 覆盖安装会保留手表 `/sdcard/TrailWatch/` 下已导入的 GPX 和离线地图包。
@@ -54,20 +54,23 @@ adb install -r TrailWatchCompanion-1.0.0.apk        # 手机
 
 3. 手机打开「TrailWatch 伴侣」，把该 IP 填入「手表 IP」→ 点「连接/管理」。连接成功后可查看手表上的离线地图与 GPX 列表，并逐项删除。
 
-### 地图源（含谷歌自定义地址）
+### 等高线与地图图源（含 VPN / 免费 key 方案）
 
-手机伴侣内置可直连图层：
+**为什么会出现 "Map data not yet available"？** 那是 Esri 的占位瓦片：Esri `World_Topo_Map` / `World_Shaded_Relief` 在国内很多地区只提供到 z13，放大到 z14 以上就返回灰底提示，**开 VPN 也没用**。手机伴侣已加入占位瓦片识别与 `maxNativeZoom` 限制：超出图源真实级别的瓦片自动用上一级别放大，不再显示该提示。
 
-- **地形等高线（Esri World Topo + 本地 Terrarium 等高线）**：默认图层，带真实等高线与山体阴影
-- **卫星影像（Esri World Imagery）**
-- **标准地图 / 卫星影像（高德）**
-- **等高线叠加开关**：任意图层都可叠加 AWS Terrarium DEM 生成的等高线
-- **谷歌瓦片（自定义 / 代理）**：点「图层 → 谷歌瓦片（自定义 / 代理）」填写瓦片模板，支持 `{x}` `{y}` `{z}` 占位符，内置快捷预设：
-  - 谷歌卫星 `https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}`
-  - 谷歌地形 `https://mt1.google.com/vt/lyrs=p&x={x}&y={y}&z={z}`
-  - 谷歌地图 `https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}`
+「图层」菜单提供以下等高线图源：
 
-> 说明：谷歌瓦片在中国大陆网络下通常无法直连，可在模板前加自己的代理前缀（例如 `http://127.0.0.1:7890/https://mt1.google.com/vt/...`）；不使用代理时推荐 Esri 地形/卫星 + 本地等高线，开箱即用。
+| 图层 | 等高线 | 条件 | 说明 |
+| --- | --- | --- | --- |
+| **OpenTopoMap** | 真实等高线 + 阴影 | 需 VPN，免 key | 经典地形图，全球覆盖，z≤17，CC-BY-SA |
+| **谷歌地形 `lyrs=p` + 本地等高线** | 地形阴影 + 本地等高线 | 需 VPN，免 key | 叠加 Terrarium 等高线，保证有等高线 |
+| **Thunderforest Outdoors** | 真实等高线 + 徒步路线 | 免费 API key（15 万瓦片/月） | `api.thunderforest.com/outdoors/...`，z≤22，商用友好 |
+| **MapTiler Outdoor** | 真实等高线 + 徒步路线 | 免费 API key（10 万请求/月） | `api.maptiler.com/maps/outdoor/...`，z≤22 |
+| **Esri 卫星 + 本地等高线**（默认） | 本地 Terrarium 等高线 | 免 VPN、免 key | 卫星到 z18，等高线到 z15 后自动放大，开箱即用 |
+| **高德标准 / 卫星 + 本地等高线** | 本地 Terrarium 等高线 | 免 VPN、免 key | 国内道路最全，z≤16 |
+| **谷歌卫星 `lyrs=s` / 混合 `lyrs=y` / 自定义代理地址** | 可叠加等高线开关 | 需 VPN 或代理 | 支持 `{x}` `{y}` `{z}` `{s}` 模板与代理前缀 |
+
+> 点击带 key 的图层会弹出输入框，填写自己免费注册的 key（仅存本机）。等高线叠加开关可对任意图层开启/关闭，底层等高线来自 AWS Terrarium 30 m DEM，本地生成首曲线、计曲线与山体阴影。
 
 ### 裁剪地图并导入手表
 
@@ -234,6 +237,6 @@ TOOLS_DIR=/path/to/tools ./companion/build.sh
 ## 地图数据与许可
 
 - 手表在线底图与卫星瓦片：高德地图公开瓦片服务（GCJ-02）。
-- 手机伴侣底图：Esri World Topo Map / World Imagery（WGS-84）、高德（GCJ-02），以及用户自行配置的谷歌瓦片地址（需自行遵守当地网络规定与谷歌服务条款）。
+- 手机伴侣底图：OpenTopoMap（CC-BY-SA，需署名）、Thunderforest Outdoors / MapTiler Outdoor（需自行申请免费 key）、Esri World Imagery（WGS-84）、高德（GCJ-02），以及用户自行配置的谷歌瓦片地址（需自行遵守当地网络规定与谷歌服务条款）。
 - 高程数据：AWS Terrarium elevation tiles（SRTM/Copernicus 等公开 DEM），用于生成等高线与山体阴影。
 - 这些在线服务各有使用条款，请勿用于超出其许可范围的高并发或商业分发。本项目代码采用 MIT 许可，详见 [LICENSE](LICENSE)。

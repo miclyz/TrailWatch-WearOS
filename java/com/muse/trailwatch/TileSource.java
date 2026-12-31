@@ -23,9 +23,9 @@ public final class TileSource {
         this.maxZ = maxZ;
     }
 
-    public static final TileSource GAODE = new TileSource("gaode", "标准地图", "标准", KIND_GAODE, 3, 18);
-    public static final TileSource CONTOUR = new TileSource("contour", "等高线地图", "等高线", KIND_CONTOUR, 3, 18);
-    public static final TileSource SAT = new TileSource("sat", "卫星影像", "卫星", KIND_SAT, 3, 18);
+    public static final TileSource GAODE = new TileSource("gaode", "标准地图", "标准", KIND_GAODE, 3, 16);
+    public static final TileSource CONTOUR = new TileSource("contour", "等高线地图", "等高线", KIND_CONTOUR, 3, 16);
+    public static final TileSource SAT = new TileSource("sat", "卫星影像", "卫星", KIND_SAT, 3, 16);
     public static final TileSource OFFLINE = new TileSource("offline", "离线地图", "离线", KIND_OFFLINE, 3, 18);
 
     public static TileSource byKey(String k) {

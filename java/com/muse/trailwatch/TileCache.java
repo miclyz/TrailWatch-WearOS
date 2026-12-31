@@ -151,7 +151,8 @@ public class TileCache {
                     InputStream in = c.getInputStream();
                     byte[] data = readAll(in);
                     in.close();
-                    if (data != null && data.length > 100) return data;
+                    // Reject blank/placeholder tiles (Gaode z17+ returns a 179 B empty image).
+                    if (data != null && data.length > 3500) return data;
                 }
             } catch (Throwable ignored) {
             } finally {

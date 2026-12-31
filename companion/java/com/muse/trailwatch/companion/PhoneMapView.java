@@ -104,8 +104,8 @@ public class PhoneMapView extends View {
             @Override public boolean onScroll(MotionEvent e1, MotionEvent e2, float dx, float dy) {
                 if (!cropMode) {
                     double s = scale();
-                    centerX -= dx / s;
-                    centerY -= dy / s;
+                    centerX += dx / s;
+                    centerY += dy / s;
                     clampCenter();
                     invalidate();
                 }

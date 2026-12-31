@@ -38,18 +38,19 @@ public final class TileBaker {
 
     public static byte[] bake(TileCache.Layer layer, ContourEngine contours, int z, int x, int y) {
         byte[] base = TileCache.fetch(layer, z, x, y);
-        Bitmap bmp = null;
+        Bitmap bmp = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888);
+        bmp.eraseColor(0xFFE9E6DF);
+        Canvas c = new Canvas(bmp);
         if (base != null) {
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inPreferredConfig = Bitmap.Config.ARGB_8888;
-            bmp = BitmapFactory.decodeByteArray(base, 0, base.length, o);
-        }
-        if (bmp == null) {
-            bmp = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888);
-            bmp.eraseColor(0xFFE9E6DF);
+            Bitmap src = BitmapFactory.decodeByteArray(base, 0, base.length, o);
+            if (src != null) {
+                c.drawBitmap(src, null, new RectF(0, 0, 256, 256), HS);
+                src.recycle();
+            }
         }
         if (layer.contourOverlay) {
-            Canvas c = new Canvas(bmp);
             drawContours(c, contours, z, x, y);
         }
         try {

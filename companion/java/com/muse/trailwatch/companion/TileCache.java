@@ -29,12 +29,16 @@ public class TileCache {
         public String urlTemplate;
         public boolean gcj02;
         public boolean contourOverlay;
+        public int maxNativeZoom;
+        public String apiKey;
 
-        public Layer(String key, String title, String urlTemplate, boolean gcj02, boolean contourOverlay) {
+        public Layer(String key, String title, String urlTemplate, boolean gcj02,
+                     int maxNativeZoom, boolean contourOverlay) {
             this.key = key;
             this.title = title;
             this.urlTemplate = urlTemplate;
             this.gcj02 = gcj02;
+            this.maxNativeZoom = maxNativeZoom;
             this.contourOverlay = contourOverlay;
         }
 
@@ -43,7 +47,8 @@ public class TileCache {
             return urlTemplate.replace("{z}", String.valueOf(z))
                     .replace("{x}", String.valueOf(x))
                     .replace("{y}", String.valueOf(y))
-                    .replace("{s}", String.valueOf(s));
+                    .replace("{s}", String.valueOf(s))
+                    .replace("{key}", apiKey == null ? "" : apiKey);
         }
     }
 
@@ -52,8 +57,13 @@ public class TileCache {
     public static final String ESRI_RELIEF = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}";
     public static final String GAODE_STD = "https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}";
     public static final String GAODE_SAT = "https://webst0{s}.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}";
-    public static final String GOOGLE_SAT = "https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}";
-    public static final String GOOGLE_TERRAIN = "https://mt1.google.com/vt/lyrs=p&x={x}&y={y}&z={z}";
+    public static final String GOOGLE_SAT = "https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}";
+    public static final String GOOGLE_TERRAIN = "https://mt{s}.google.com/vt/lyrs=p&x={x}&y={y}&z={z}";
+    public static final String GOOGLE_HYBRID = "https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}";
+    public static final String GOOGLE_ROAD = "https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}";
+    public static final String OPENTOPOMAP = "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png";
+    public static final String THUNDERFOREST_OUTDOORS = "https://api.thunderforest.com/outdoors/{z}/{x}/{y}.png?apikey={key}";
+    public static final String MAPTILER_OUTDOOR = "https://api.maptiler.com/maps/outdoor/256/{z}/{x}/{y}.png?key={key}";
 
     public interface Callback {
         void onTileReady();
@@ -96,21 +106,32 @@ public class TileCache {
         return Math.toDegrees(Math.atan(Math.sinh(n)));
     }
 
+    /** Effective zoom level: never request beyond a layer's real coverage (avoids "Map data not yet available"). */
+    public static int effectiveZoom(Layer layer, int z) {
+        return Math.min(z, layer.maxNativeZoom);
+    }
+
     /** Synchronous download for a canonical (GCJ) tile of the given layer. */
     public static byte[] fetch(Layer layer, int z, int x, int y) {
-        int[] t = sourceTile(layer, z, x, y);
-        return download(layer.url(z, t[0], t[1]));
+        int ez = effectiveZoom(layer, z);
+        int shift = z - ez;
+        int[] t = sourceTile(layer, ez, x >> shift, y >> shift);
+        return download(layer.url(ez, t[0], t[1]));
     }
 
     public Bitmap get(Layer layer, int z, int x, int y) {
-        String key = layer.key + "/" + z + "/" + x + "/" + y;
+        int ez = effectiveZoom(layer, z);
+        int shift = z - ez;
+        x >>= shift;
+        y >>= shift;
+        String key = layer.key + "/" + ez + "/" + x + "/" + y;
         Bitmap b = mem.get(key);
         if (b != null) return b;
         if (pending.contains(key)) return null;
         Long fa = failedAt.get(key);
         if (fa != null && System.currentTimeMillis() - fa < 12000L) return null;
         pending.add(key);
-        pool.execute(new Loader(layer, z, x, y, key));
+        pool.execute(new Loader(layer, ez, x, y, key));
         return null;
     }
 
@@ -179,7 +200,9 @@ public class TileCache {
                     InputStream in = c.getInputStream();
                     byte[] data = readAll(in);
                     in.close();
-                    if (data != null && data.length > 100) return data;
+                    // Reject placeholder tiles: Esri's "Map data not yet available" is 2521 B,
+                    // Gaode's empty tile at z17+ is 179 B. Real map tiles are always larger.
+                    if (data != null && data.length > 3500) return data;
                 }
             } catch (Throwable ignored) {
             } finally {

@@ -58,17 +58,28 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         prefs = getSharedPreferences("twc", MODE_PRIVATE);
         watchIp = prefs.getString("watch_ip", watchIp);
-        String google = prefs.getString("google_tpl", TileCache.GOOGLE_SAT);
+        String google = prefs.getString("google_tpl", TileCache.GOOGLE_TERRAIN);
+        String apiKey = prefs.getString("map_api_key", "");
         tiles = new TileCache(getFilesDir());
         contours = new ContourEngine(getFilesDir());
 
         layers = new ArrayList<TileCache.Layer>();
-        layers.add(new TileCache.Layer("esri_topo", "地形等高线（Esri + 本地等高线）", TileCache.ESRI_TOPO, false, true));
-        layers.add(new TileCache.Layer("esri_sat", "卫星影像（Esri）", TileCache.ESRI_SAT, false, false));
-        layers.add(new TileCache.Layer("gaode", "标准地图（高德）", TileCache.GAODE_STD, true, false));
-        layers.add(new TileCache.Layer("gaode_sat", "卫星影像（高德）", TileCache.GAODE_SAT, true, false));
-        layers.add(new TileCache.Layer("google", "谷歌瓦片（自定义 / 代理）", google, false, false));
-        current = layers.get(0);
+        // Reliable contour sources (VPN or free API key)
+        layers.add(new TileCache.Layer("opentopo", "OpenTopoMap 等高线（VPN，免 key）", TileCache.OPENTOPOMAP, false, 17, false));
+        layers.add(new TileCache.Layer("google_t", "谷歌地形 lyrs=p + 等高线（VPN）", TileCache.GOOGLE_TERRAIN, false, 17, true));
+        layers.add(new TileCache.Layer("tf_outdoors", "Thunderforest Outdoors（免费 key）", TileCache.THUNDERFOREST_OUTDOORS, false, 19, false));
+        layers.add(new TileCache.Layer("mt_outdoor", "MapTiler Outdoor（免费 key）", TileCache.MAPTILER_OUTDOOR, false, 18, false));
+        // Always reachable without VPN: local Terrarium contours over satellite / Gaode
+        layers.add(new TileCache.Layer("esri_sat", "Esri 卫星 + 本地等高线（免 VPN）", TileCache.ESRI_SAT, false, 18, true));
+        layers.add(new TileCache.Layer("gaode", "高德标准 + 本地等高线（免 VPN）", TileCache.GAODE_STD, true, 16, true));
+        layers.add(new TileCache.Layer("gaode_sat", "高德卫星 + 本地等高线（免 VPN）", TileCache.GAODE_SAT, true, 16, true));
+        layers.add(new TileCache.Layer("google_s", "谷歌卫星 lyrs=s（VPN）", TileCache.GOOGLE_SAT, false, 19, false));
+        layers.add(new TileCache.Layer("google_y", "谷歌混合 lyrs=y（VPN）", TileCache.GOOGLE_HYBRID, false, 19, false));
+        layers.add(new TileCache.Layer("google", "自定义谷歌 / 代理地址", google, false, 19, false));
+        for (TileCache.Layer l : layers) {
+            if (l.urlTemplate.contains("{key}")) l.apiKey = apiKey;
+        }
+        current = layers.get(4); // Esri satellite + local contours works out of the box
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -91,7 +102,7 @@ public class MainActivity extends Activity {
 
         double[] b = map.cropBoundsGcj();
         cropW = b[0]; cropE = b[1]; cropS = b[2]; cropN = b[3];
-        setStatus("已连接地图源：" + current.title + "\n选 GPX 查看轨迹，或点「裁剪地图」框选区域后打包发送到手表。");
+        setStatus("默认图层：" + current.title + "\n点「图层」可切换 OpenTopoMap / 谷歌地形 / Thunderforest / MapTiler（开 VPN 或填免费 key）\n选 GPX 或「裁剪地图」后可打包发送到手表。");
     }
 
     private Button button(String text) {
@@ -205,14 +216,13 @@ public class MainActivity extends Activity {
         String[] names = new String[layers.size()];
         for (int i = 0; i < layers.size(); i++) names[i] = layers.get(i).title;
         new AlertDialog.Builder(this)
-                .setTitle("选择地图图层")
+                .setTitle("选择等高线 / 地图图层")
                 .setItems(names, new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int i) {
-                        if (i == 4) {
-                            showGoogleDialog();
-                            return;
-                        }
-                        selectLayer(layers.get(i));
+                        TileCache.Layer l = layers.get(i);
+                        if ("google".equals(l.key)) { showGoogleDialog(); return; }
+                        if (l.urlTemplate.contains("{key}")) { showApiKeyDialog(l); return; }
+                        selectLayer(l);
                     }
                 })
                 .setNegativeButton("取消", null)
@@ -223,12 +233,43 @@ public class MainActivity extends Activity {
         current = l;
         map.setLayer(l);
         btnContour.setText(l.contourOverlay ? "等高线 ✓" : "等高线 ✕");
-        setStatus("当前图层：" + l.title + (l.contourOverlay ? "（含本地等高线）" : ""));
+        String extra = l.contourOverlay ? "（含本地等高线）" : "";
+        if (l.urlTemplate.contains("{key}") && (l.apiKey == null || l.apiKey.length() == 0)) {
+            extra += "\n请先填入免费 API key";
+        }
+        setStatus("当前图层：" + l.title + extra);
+    }
+
+    /** Free API key for Thunderforest Outdoors / MapTiler Outdoor. */
+    private void showApiKeyDialog(final TileCache.Layer target) {
+        final EditText ed = new EditText(this);
+        ed.setHint("粘贴 32 位 API key");
+        ed.setText(prefs.getString("map_api_key", ""));
+        ed.setSingleLine(true);
+        ed.setTextSize(12f);
+        new AlertDialog.Builder(this)
+                .setTitle("填写 " + (target.key.equals("tf_outdoors") ? "Thunderforest" : "MapTiler") + " API key")
+                .setMessage("免费注册领取：\nThunderforest: thunderforest.com（150,000 瓦片/月）\n"
+                        + "MapTiler: maptiler.com（100,000 请求/月）\n"
+                        + "key 只保存在本机，不会上传")
+                .setView(ed)
+                .setPositiveButton("保存并加载", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) {
+                        String k = ed.getText().toString().trim();
+                        prefs.edit().putString("map_api_key", k).apply();
+                        for (TileCache.Layer l : layers) {
+                            if (l.urlTemplate.contains("{key}")) l.apiKey = k;
+                        }
+                        selectLayer(target);
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
     }
 
     private void showGoogleDialog() {
         final EditText ed = new EditText(this);
-        ed.setText(prefs.getString("google_tpl", TileCache.GOOGLE_SAT));
+        ed.setText(prefs.getString("google_tpl", TileCache.GOOGLE_TERRAIN));
         ed.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         ed.setTextSize(12f);
         LinearLayout box = new LinearLayout(this);
@@ -237,12 +278,12 @@ public class MainActivity extends Activity {
         box.addView(ed);
         TextView hint = new TextView(this);
         hint.setTextSize(11f);
-        hint.setText("支持 {x} {y} {z} 占位符；如国内无法直连，可在前面加代理前缀，例如：\n"
-                + "http://127.0.0.1:7890/https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}\n"
-                + "预设：卫星 lyrs=s ｜ 地形 lyrs=p ｜ 地图 lyrs=m");
+        hint.setText("支持 {x} {y} {z} {s}；开 VPN 可直接用谷歌，或前面加代理前缀：\n"
+                + "http://127.0.0.1:7890/https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}");
         box.addView(hint);
+        final TileCache.Layer custom = layers.get(layers.size() - 1);
         new AlertDialog.Builder(this)
-                .setTitle("自定义谷歌瓦片地址")
+                .setTitle("自定义谷歌 / 代理瓦片地址")
                 .setView(box)
                 .setPositiveButton("保存并加载", new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int w) {
@@ -252,15 +293,24 @@ public class MainActivity extends Activity {
                             return;
                         }
                         prefs.edit().putString("google_tpl", tpl).apply();
-                        layers.get(4).urlTemplate = tpl;
-                        selectLayer(layers.get(4));
+                        custom.urlTemplate = tpl;
+                        selectLayer(custom);
                     }
                 })
-                .setNeutralButton("用谷歌卫星预设", new DialogInterface.OnClickListener() {
+                .setNeutralButton("谷歌预设", new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int w) {
-                        prefs.edit().putString("google_tpl", TileCache.GOOGLE_SAT).apply();
-                        layers.get(4).urlTemplate = TileCache.GOOGLE_SAT;
-                        selectLayer(layers.get(4));
+                        final String[] presets = {"谷歌地形 lyrs=p（带阴影）", "谷歌卫星 lyrs=s",
+                                "谷歌混合 lyrs=y", "谷歌地图 lyrs=m"};
+                        final String[] urls = {TileCache.GOOGLE_TERRAIN, TileCache.GOOGLE_SAT,
+                                TileCache.GOOGLE_HYBRID, TileCache.GOOGLE_ROAD};
+                        new AlertDialog.Builder(MainActivity.this).setTitle("谷歌瓦片预设")
+                                .setItems(presets, new DialogInterface.OnClickListener() {
+                                    @Override public void onClick(DialogInterface dd, int ii) {
+                                        prefs.edit().putString("google_tpl", urls[ii]).apply();
+                                        custom.urlTemplate = urls[ii];
+                                        selectLayer(custom);
+                                    }
+                                }).show();
                     }
                 })
                 .setNegativeButton("取消", null)
