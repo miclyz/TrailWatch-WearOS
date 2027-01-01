@@ -2,7 +2,7 @@
 
 > 为圆形智能手表重写的户外轨迹与等高线地图 App —— 等高线可用、定位不断、按钮不挡图、滑动不误退出；配 Android 手机伴侣，可裁剪地图、导入 GPX、同 Wi-Fi 一键推送到手表。
 
-[![Version](https://img.shields.io/badge/version-2.1.1-blue)](https://github.com/miclyz/TrailWatch-WearOS/releases/latest)
+[![Version](https://img.shields.io/badge/version-2.1.2-blue)](https://github.com/miclyz/TrailWatch-WearOS/releases/latest)
 [![Companion](https://img.shields.io/badge/companion-1.0.1-orange)](https://github.com/miclyz/TrailWatch-WearOS/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Wear%20OS%20%7C%20Android%208.0%2B-teal)](https://github.com/miclyz/TrailWatch-WearOS/releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -15,10 +15,10 @@
 
 | 成品 | 下载 |
 | --- | --- |
-| 手表端 TrailWatch 2.1.1 | [⬇ TrailWatch-2.1.1.apk（61 KB）](https://github.com/miclyz/TrailWatch-WearOS/releases/download/v2.1.1/TrailWatch-2.1.1.apk) ｜ [仓库镜像](releases/TrailWatch-2.1.1.apk) |
+| 手表端 TrailWatch 2.1.2 | [⬇ TrailWatch-2.1.2.apk（61 KB）](https://github.com/miclyz/TrailWatch-WearOS/releases/download/v2.1.2/TrailWatch-2.1.2.apk) ｜ [仓库镜像](releases/TrailWatch-2.1.2.apk) |
 | 手机伴侣 1.0.1 | [⬇ TrailWatchCompanion-1.0.1.apk（49 KB）](https://github.com/miclyz/TrailWatch-WearOS/releases/download/v2.1.1/TrailWatchCompanion-1.0.1.apk) ｜ [仓库镜像](releases/TrailWatchCompanion-1.0.1.apk) |
 
-发行页：[Releases / v2.1.1](https://github.com/miclyz/TrailWatch-WearOS/releases/tag/v2.1.1)
+发行页：[Releases / v2.1.2](https://github.com/miclyz/TrailWatch-WearOS/releases/tag/v2.1.2)
 
 | 项目 | 手表端 | 手机伴侣 |
 | --- | --- | --- |
@@ -31,7 +31,7 @@
 **安装方式：**
 
 ```bash
-adb install -r TrailWatch-2.1.1.apk                 # 手表
+adb install -r TrailWatch-2.1.2.apk                 # 手表
 adb install -r TrailWatchCompanion-1.0.1.apk        # 手机
 ```
 
