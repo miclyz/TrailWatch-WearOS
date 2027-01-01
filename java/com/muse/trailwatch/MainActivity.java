@@ -163,6 +163,23 @@ public class MainActivity extends Activity implements AppState.Listener, MapView
         if (AppState.shownTrack != null && !AppState.recording) {
             map.setTrack(AppState.shownTrack);
             displayedTrack = AppState.shownTrack;
+        } else if (!AppState.recording && prefs != null) {
+            String last = prefs.getString("shown_track", null);
+            if (last != null) {
+                File f = new File(last);
+                if (f.exists()) {
+                    try {
+                        Track t = Repo.load(f);
+                        if (t.points.size() > 1) {
+                            AppState.shownTrack = t;
+                            map.setTrack(t);
+                            displayedTrack = t;
+                            map.fitTrack(t, dp(34), dp(58), dp(12));
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }
+            }
         }
         updateButtons();
         updateStats();
@@ -217,6 +234,11 @@ public class MainActivity extends Activity implements AppState.Listener, MapView
                 .putFloat("center_y", (float) c[1])
                 .putFloat("zoom", (float) map.getZoom())
                 .apply();
+        if (AppState.shownTrack != null && AppState.shownTrack.file != null) {
+            prefs.edit().putString("shown_track", AppState.shownTrack.file.getAbsolutePath()).apply();
+        } else {
+            prefs.edit().remove("shown_track").apply();
+        }
     }
 
     // ------------------------------------------------------------------ state -> UI
@@ -487,6 +509,7 @@ public class MainActivity extends Activity implements AppState.Listener, MapView
             return;
         }
         AppState.shownTrack = t;
+        prefs.edit().putString("shown_track", f.getAbsolutePath()).apply();
         displayedTrack = null;
         follow = false;
         if (fit) map.fitTrack(t, dp(34), dp(58), dp(12));
@@ -525,6 +548,7 @@ public class MainActivity extends Activity implements AppState.Listener, MapView
         AppState.shownTrack = null;
         displayedTrack = null;
         map.setTrack(null);
+        prefs.edit().remove("shown_track").apply();
         updateStats();
         toast("已清除轨迹");
     }
